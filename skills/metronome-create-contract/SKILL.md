@@ -277,7 +277,7 @@ Then add this to the contract payload. One override per year when the fee change
 ```
 
 Billing periods and timing:
-- Set `billing_cycle_config.anchor_date` to the date the form bills from (usually the Effective Date), and `invoice_placement: "ON_SCHEDULED_INVOICE"`, so the fee gets its own invoice on each anniversary. With `ON_SCHEDULED_INVOICE` the proration `invoice_behavior` must be `BILL_IMMEDIATELY`.
+- Set `billing_cycle_config.anchor_date` to the date the form bills from (usually the Effective Date), and `invoice_placement: "ON_SCHEDULED_INVOICE"`, so the fee gets its own invoice on each anniversary. With `ON_SCHEDULED_INVOICE` the proration `invoice_behavior` can be `BILL_IMMEDIATELY` or `BILL_ON_NEXT_COLLECTION_DATE`; with `BILL_ON_NEXT_COLLECTION_DATE`, a mid-period quantity increase is billed on the next scheduled invoice.
 - Without `billing_cycle_config`, fee periods follow the 1st of the month and the fee rides the monthly usage invoice (`ON_USAGE_INVOICE`, the default, with `invoice_behavior: "BILL_ON_NEXT_COLLECTION_DATE"`). For a contract starting on a date other than the 1st, an annual fee then renews on the next 1st, not on the anniversary, and a per-year price override that changes on the anniversary can miss: a contract starting 2025-11-15 billed its second period (2026-11-01 to 2027-11-01) at the year-1 price of $150,000 instead of $450,000.
 - With the anchor set to the start date, the same contract produced $150,000 for 2025-11-15 to 2026-11-15 and $450,000 for 2026-11-15 to 2027-11-15.
 - Semi-annual in advance, anchored to a start of 2026-05-03, at $12,500 then $25,000: an invoice of $12,500 for 2026-05-03 to 2026-11-03 and one of $25,000 for 2026-11-03 to 2027-05-03.
@@ -288,7 +288,6 @@ Billing periods and timing:
 
 Rules the API enforces:
 - `collection_schedule: "ADVANCE"` needs `proration.invoice_behavior`, or the API returns 400 "Subscription collection schedule ADVANCE must have a proration invoice behavior set".
-- `invoice_placement: "ON_SCHEDULED_INVOICE"` with `BILL_ON_NEXT_COLLECTION_DATE` returns 400 "cannot use BILL_ON_NEXT_COLLECTION_DATE as invoice behavior"; use `BILL_IMMEDIATELY`.
 - `collection_schedule: "ARREARS"` with `BILL_IMMEDIATELY` returns 400 "Subscription collection schedule ARREARS cannot have proration invoice behavior BILL_IMMEDIATELY".
 - `invoice_placement: "ON_USAGE_INVOICE"` with an `anchor_date` that differs from the contract's usage invoice cycle returns 400 "Subscription billing cycle anchor date must match contract usage invoice billing cycle anchor date when invoice placement is ON_USAGE_INVOICE".
 - An override on a subscription product must carry the billing frequency inside `override_specifiers`. A plain `product_id` override returns 400 "Subscription product types must use a flat rate with billing frequency".
